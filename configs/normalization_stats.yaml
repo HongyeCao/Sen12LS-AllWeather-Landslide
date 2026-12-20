@@ -1,0 +1,80 @@
+# Frozen Train-Only Normalization Statistics (Sen12Landslides Event-Level Benchmark)
+# Computed strictly on training splits without any validation or blind-test leakage.
+
+version: 2
+fit_split: train
+sar_clip_db: [-35.0, 0.0]
+
+sar:
+  band_order: [VV, VH]
+  channel_order: [pre_VV, pre_VH, post_VV, post_VH]
+  s1asc:
+    VV:
+      mean: -9.303487128979917
+      std_population: 3.5478298317666295
+    VH:
+      mean: -15.94548633216774
+      std_population: 4.130426832577554
+  s1dsc:
+    VV:
+      mean: -9.17109035845894
+      std_population: 3.4911812080882503
+    VH:
+      mean: -15.74734934918418
+      std_population: 4.108843953250634
+
+s2:
+  band_order: [B02, B03, B04, B05, B06, B07, B08, B8A, B11, B12]
+  harmonized_dn_clip: [0.0, 10000.0]
+  reflectance_divisor: 10000.0
+  valid_scl: [4, 5, 6, 7]
+  invalid_normalized_fill: 0.0
+  bands:
+    B02:
+      mean: 0.061602071583965884
+      std_population: 0.08119057053821899
+    B03:
+      mean: 0.08861270895947354
+      std_population: 0.07791736324101617
+    B04:
+      mean: 0.07813339989446204
+      std_population: 0.08337940557569848
+    B05:
+      mean: 0.1353802775421947
+      std_population: 0.08171468026161141
+    B06:
+      mean: 0.2713812052747161
+      std_population: 0.1016668855612267
+    B07:
+      mean: 0.3114012290042792
+      std_population: 0.11372646367959187
+    B08:
+      mean: 0.3216538076638528
+      std_population: 0.12072245175597542
+    B8A:
+      mean: 0.3359655932117391
+      std_population: 0.11758323138623257
+    B11:
+      mean: 0.2087872255639285
+      std_population: 0.08245636428638319
+    B12:
+      mean: 0.1257431037212011
+      std_population: 0.07127574820913138
+
+dem:
+  source_units: m
+  mean: 738.9424443673054
+  std_population: 638.2502278773912
+
+slope:
+  formula: "degrees(arctan(hypot(gx, gy))) with np.gradient(dem_m, dy=10.0, dx=10.0)"
+  sar5954_train:
+    mean_deg: 20.5536553476984
+    std_population_deg: 14.298250341413365
+    train_prior_p: 0.020957589149475098
+    bias_init: -3.8440741308321105
+  common1282_train:
+    mean_deg: 22.717670704603915
+    std_population_deg: 15.365218745270244
+    train_prior_p: 0.01556717325001955
+    bias_init: -4.146901246618456

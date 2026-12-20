@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+*.egg-info/
+outputs/
+runs/
+data/
+*.nc
+*.zip
+*.rar
+*.7z

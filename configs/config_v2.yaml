@@ -1,0 +1,78 @@
+# Unified All-Weather & Multi-Sensor Benchmark Configuration (Config-v2)
+version: 2
+release_id: sen12ls_allweather_v2
+
+cohorts:
+  patch_4392:
+    unique_patches: 4392
+    description: "Spatial patch group partition across 11 global landslide inventories"
+  sar_5954:
+    train: 3790
+    val: 999
+    test: 1165
+    description: "Complete event-level all-weather dual-orbit SAR benchmark (11 inventories)"
+  common_1282:
+    train: 799
+    val: 219
+    test: 264
+    description: "Clear-sky subset (>=10% valid Sentinel-2 pixels in both pre and post scenes)"
+
+preprocessing:
+  sar:
+    clip_db: [-35.0, 0.0]
+    transform: clip_then_train_zscore
+    channel_order: [pre_VV, pre_VH, post_VV, post_VH]
+  s2:
+    transform: reflectance_then_train_zscore
+    invalid_fill: 0.0
+    append_valid_mask_channels: true
+    valid_mask_channel_order: [pre_valid, post_valid]
+  terrain:
+    grid_spacing_m: 10.0
+    elevation_invariant_feature: local_slope_deg
+
+channel_layout_unified_31ch:
+  s1asc: [0, 4]
+  s1dsc: [4, 8]
+  s2_optical: [8, 28]
+  s2_valid_mask: [28, 30]
+  local_slope: [30, 31]
+
+models:
+  fullres_unet:
+    in_channels: 31
+    widths: [16, 32, 64, 128]
+    parameters_approx: 493455
+    batch_size: 4
+    learning_rate: 0.001
+    weight_decay: 0.01
+  resnet34_unet:
+    encoder: resnet34
+    pretrained: true
+    parameters_approx: 24450000
+    batch_size: 16
+    learning_rate: 0.0003
+    weight_decay: 0.01
+
+training:
+  epochs: 30
+  loss: bce_with_logits_plus_soft_dice
+  soft_dice_smooth: 1.0
+  optimizer: AdamW
+  scheduler: CosineAnnealingLR
+  eta_min: 0.00001
+  seeds: [2601, 2602, 2603]
+  classifier_bias_init: log_train_prior
+  unified_variants:
+    U1_Unified:
+      s2_modality_dropout_p: 0.0
+    U2_Unified_MDrop25:
+      s2_modality_dropout_p: 0.25
+
+evaluation:
+  selection_metric: val_global_pr_auc
+  probability_threshold: 0.5
+  bootstrap_iterations: 1000
+  bootstrap_cluster_unit: patch_id
+  object_min_mapping_unit_px: 5
+  object_hit_thresholds: [0.10, 0.25]
